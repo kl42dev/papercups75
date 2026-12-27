@@ -46,8 +46,11 @@ defmodule ChatApiWeb.PersonalApiKeyController do
     account_id = Accounts.get_current_account_id(conn)
 
     case ApiKeys.find_personal_api_key(id, user_id, account_id) do
-      %PersonalApiKey{} = personal_api_key -> render(conn, :show, personal_api_key: personal_api_key)
-      nil -> {:error, :not_found}
+      %PersonalApiKey{} = personal_api_key ->
+        render(conn, :show, personal_api_key: personal_api_key)
+
+      nil ->
+        {:error, :not_found}
     end
   end
 
