@@ -32,7 +32,10 @@ defmodule ChatApiWeb.Router do
   # self-hoster who wants public API docs in prod can widen this guard.
   if Mix.env() in [:dev, :test] do
     scope "/api/swagger" do
-      forward("/", PhoenixSwagger.Plug.SwaggerUI, otp_app: :chat_api, swagger_file: "swagger.json")
+      forward("/", PhoenixSwagger.Plug.SwaggerUI,
+        otp_app: :chat_api,
+        swagger_file: "swagger.json"
+      )
     end
   end
 

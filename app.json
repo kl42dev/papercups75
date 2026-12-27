@@ -1,7 +1,7 @@
 {
   "name": "papercups75",
   "description": "An open source customer chat messaging service (maintained fork of Papercups)",
-  "repository": "https://github.com/klukacin/papercups75",
+  "repository": "https://github.com/kl42dev/papercups75",
   "keywords": ["elixir", "phoenix", "chat"],
   "env": {
     "SECRET_KEY_BASE": {

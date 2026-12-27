@@ -5,6 +5,9 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
 env:
   # Keep in sync with .tool-versions / the SessionStart hook and Dockerfile.
   ELIXIR_VERSION: "1.18.4"
@@ -166,3 +169,69 @@ jobs:
 
       - name: Run tests
         run: mix test --exclude lambda_development
+
+  # Push to master only: publish the image once every check above is green.
+  image:
+    name: Publish image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [mix-format, prettier, build-ui, ui-test, mix-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/kl42dev/papercups75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
+
+      - name: Push image
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          head=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/master | cut -f1)
+          if [ "$head" = "$GITHUB_SHA" ]; then docker push "$IMAGE:latest"; fi
+
+  # The server accepts one command from this key: "deploy <full commit SHA>".
+  # It dumps the database, pulls the image, migrates, and waits for a healthy app.
+  deploy:
+    name: Deploy
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    environment:
+      name: production
+      url: https://app.papercups75.com
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy this commit
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          # A slower or re-run older workflow must not replace a newer version.
+          head=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/master | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::Skipped: $GITHUB_SHA is no longer the head of master."
+            exit 0
+          fi
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "$DEPLOY_USER@$DEPLOY_HOST" "deploy $GITHUB_SHA"

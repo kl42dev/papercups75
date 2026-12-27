@@ -15,7 +15,7 @@ _Watch how easy it is to get set up with our Slack integration 🚀 :_
 
 The fastest way to get started is one click deploy on Heroku with:
 
-<a href="https://heroku.com/deploy?template=https://github.com/klukacin/papercups75"><img src="https://www.herokucdn.com/deploy/button.svg" width="200px" /></a>
+<a href="https://heroku.com/deploy?template=https://github.com/kl42dev/papercups75"><img src="https://www.herokucdn.com/deploy/button.svg" width="200px" /></a>
 
 ## Installation
 
@@ -25,7 +25,7 @@ papercups75 targets **Erlang/OTP 27.3, Elixir 1.18.4, Node 22, and PostgreSQL 16
 ### Run from source (local / development)
 
 ```bash
-git clone https://github.com/klukacin/papercups75.git
+git clone https://github.com/kl42dev/papercups75.git
 cd papercups75
 
 # 1. dependencies
@@ -128,7 +128,7 @@ Check out our docs at [docs.papercups.io](https://docs.papercups.io/)
 
 ## Contributing
 
-We :heart: contributions big or small. See [CONTRIBUTING.md](https://github.com/klukacin/papercups75/blob/master/CONTRIBUTING.md) for a guide on how to get started.
+We :heart: contributions big or small. See [CONTRIBUTING.md](https://github.com/kl42dev/papercups75/blob/master/CONTRIBUTING.md) for a guide on how to get started.
 
 ## Thanks to all of our contributors!
 

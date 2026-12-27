@@ -68,7 +68,11 @@ defmodule ChatApiWeb.SecurityIsolationTest do
       assert json_response(resp, 404)
     end
 
-    test "cannot delete another account's key", %{authed: authed, account_b: account_b, victim: victim} do
+    test "cannot delete another account's key", %{
+      authed: authed,
+      account_b: account_b,
+      victim: victim
+    } do
       key = insert(:personal_api_key, account: account_b, user: victim)
 
       resp = delete(authed, "/api/personal_api_keys/#{key.id}")
