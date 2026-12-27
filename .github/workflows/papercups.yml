@@ -198,7 +198,8 @@ jobs:
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE:$GITHUB_SHA"
-          docker push "$IMAGE:latest"
+          head=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/master | cut -f1)
+          if [ "$head" = "$GITHUB_SHA" ]; then docker push "$IMAGE:latest"; fi
 
   # The server accepts one command from this key: "deploy <full commit SHA>".
   # It dumps the database, pulls the image, migrates, and waits for a healthy app.
@@ -206,6 +207,7 @@ jobs:
     name: Deploy
     needs: image
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions: {}
     environment:
       name: production
@@ -221,9 +223,15 @@ jobs:
           DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
+          # A slower or re-run older workflow must not replace a newer version.
+          head=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/master | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::Skipped: $GITHUB_SHA is no longer the head of master."
+            exit 0
+          fi
           umask 077
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "deploy $GITHUB_SHA"
+            -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "$DEPLOY_USER@$DEPLOY_HOST" "deploy $GITHUB_SHA"

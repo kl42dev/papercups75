@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "repository": "https://github.com/klukacin/papercups75",
+  "repository": "https://github.com/kl42dev/papercups75",
   "dependencies": {
     "@ant-design/icons": "^6.0.0",
     "@monaco-editor/react": "^4.2.1",

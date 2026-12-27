@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deletes the 48 upstream/inherited remote branches from origin (klukacin/papercups75).
+# Deletes the 48 upstream/inherited remote branches from origin (kl42dev/papercups75).
 # Keeps only: master (default) and claude/repo-analysis-mniloc.
 # Run this LOCALLY where you have full push rights (the Claude Code cloud env is blocked by org policy / 403).
 #
