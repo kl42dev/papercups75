@@ -30,9 +30,20 @@ describe('SupportChat', () => {
     expect(configured.shouldDisplaySupportChat('/conversations/all')).toBe(
       true
     );
-    expect(configured.shouldDisplaySupportChat('/settings/chat-widget')).toBe(
-      false
-    );
+  });
+
+  // These pages render their own widget as a preview, and all widgets on a page
+  // react to the same toggle event.
+  test.each([
+    '/settings/chat-widget',
+    '/settings/chat-widget/',
+    '/inboxes/inbox-1/chat-widget',
+  ])('is not displayed next to the widget preview on %s', async (pathname) => {
+    const {shouldDisplaySupportChat} = await loadSupportChat({
+      REACT_APP_ADMIN_ACCOUNT_ID: 'admin-account',
+    });
+
+    expect(shouldDisplaySupportChat(pathname)).toBe(false);
   });
 
   test.each([null, 'true'])(

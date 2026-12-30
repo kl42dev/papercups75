@@ -1,4 +1,5 @@
 import React from 'react';
+import {matchPath} from 'react-router-dom';
 import {ChatWidget} from '@papercups-io/chat-widget';
 import {
   ADMIN_ACCOUNT_ID,
@@ -9,9 +10,17 @@ import {
 import {formatUserExternalId} from '../utils';
 import {Account, User} from '../types';
 
-// The widget settings page renders its own chat widget as a preview.
+// These pages render their own chat widget as a preview.
+const WIDGET_PREVIEW_PATHS = [
+  '/settings/chat-widget',
+  '/inboxes/:inbox_id/chat-widget',
+];
+
 export const shouldDisplaySupportChat = (pathname: string) => {
-  return isSupportChatEnabled && pathname !== '/settings/chat-widget';
+  return (
+    isSupportChatEnabled &&
+    !WIDGET_PREVIEW_PATHS.some((path) => matchPath(path, pathname))
+  );
 };
 
 // Lets dashboard users chat with this instance's own admin account.

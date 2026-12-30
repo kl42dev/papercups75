@@ -84,14 +84,16 @@ None of them has a built-in account, app or host: unset means the feature is off
 
 | Variable | When unset |
 |---|---|
-| `REACT_APP_URL` | links, embed snippets and API calls use the address open in the browser; when set, `https://` is assumed |
+| `REACT_APP_URL` | links, embed snippets and API calls use the address open in the browser; when set, give the host only, `https://` is assumed. On `localhost` the setting is ignored: API links use port 4000 and app links port 3000 |
 | `REACT_APP_POSTHOG_TOKEN` | no PostHog analytics |
 | `REACT_APP_ADMIN_ACCOUNT_ID` | no support chat in the dashboard, no chat on the demo pages, no Storytime |
 | `REACT_APP_ADMIN_INBOX_ID` | the `/demo` chat uses the admin account's default inbox |
 | `REACT_APP_SLACK_CLIENT_ID`, `REACT_APP_HUBSPOT_CLIENT_ID`, `REACT_APP_INTERCOM_CLIENT_ID`, `REACT_APP_GITHUB_APP_NAME` | that integration cannot be connected; existing connections keep working and can be disconnected |
 
-Note: wherever the chat widget is shown, its chat window is still loaded from
-`chat-widget.papercups.io`, which is hardcoded in the upstream npm package.
+Known issue: the chat widget loads its chat window from `chat-widget.papercups.io`,
+which is hardcoded in the upstream npm package and in `widget.js`. That host is
+no longer online, and the widget puts the account ID and customer details in the
+address it requests. Keep `REACT_APP_ADMIN_ACCOUNT_ID` unset until this is fixed.
 
 ## Philosophy
 

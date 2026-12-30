@@ -2,7 +2,6 @@ import React from 'react';
 import {Link} from 'react-router-dom';
 import {RouteComponentProps, withRouter} from '../../router-compat';
 import {Box, Flex} from '../ui';
-import request from 'superagent';
 import {
   colors,
   notification,
@@ -41,7 +40,7 @@ const DEFAULT_FAQS: Array<FAQ> = [
   },
   {
     q: 'Do you support live chat?',
-    a: 'Yes! Try chatting with us at http://papercups.io :)',
+    a: 'Yes! Try the chat window on this page :)',
   },
   {
     q: 'What is the pricing?',
@@ -156,19 +155,6 @@ class Demo extends React.Component<Props, State> {
     );
   };
 
-  handleNlpDemo = (message: any) => {
-    logger.debug('Message sent!', message);
-
-    const {faqs = []} = this.state;
-
-    return request
-      .post(`https://papercups-plugin-demo.herokuapp.com/api/demo/nlp`)
-      .send({message, faqs})
-      .then((res) => res.body.data)
-      .then(console.log)
-      .catch(console.log);
-  };
-
   render() {
     const {newQuestion, newAnswer, hovered, faqs = []} = this.state;
     const customer = this.getCustomerMetadata();
@@ -269,10 +255,7 @@ class Demo extends React.Component<Props, State> {
 
         <Flex mb={4} sx={{alignItems: 'center'}}>
           <Box mr={3}>
-            <Text strong>
-              Our chatbot is still in beta at the moment. Sign up at
-              papercups.io to be notified of its release
-            </Text>
+            <Text strong>Our chatbot is still in beta at the moment.</Text>
           </Box>
           <Link to="/register">
             <Button type="primary" icon={<RightCircleOutlined />}>
@@ -298,7 +281,9 @@ class Demo extends React.Component<Props, State> {
             onMessageReceived={(message: any) =>
               logger.debug('Message received!', message)
             }
-            onMessageSent={this.handleNlpDemo}
+            onMessageSent={(message: any) =>
+              logger.debug('Message sent!', message)
+            }
           />
         ) : (
           <DemoUnavailable />
