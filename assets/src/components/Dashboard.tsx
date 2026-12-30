@@ -10,20 +10,13 @@ import {
 import {RouteComponentProps, withRouter} from '../router-compat';
 import {Helmet} from 'react-helmet';
 import {Box, Flex} from './ui';
-import {ChatWidget, Papercups} from '@papercups-io/chat-widget';
+import {Papercups} from '@papercups-io/chat-widget';
 // import {Storytime} from '../lib/storytime'; // For testing
 import {Storytime} from '@papercups-io/storytime';
 import {colors, Layout, Menu, Sider} from './common';
 import {SettingOutlined} from './icons';
 import {buildPrimaryMenuItems, buildSecondaryMenuItems} from './dashboardMenu';
-import {
-  BASE_URL,
-  env,
-  isDev,
-  isEuEdition,
-  isHostedProd,
-  isStorytimeEnabled,
-} from '../config';
+import {ADMIN_ACCOUNT_ID, BASE_URL, isDev, isStorytimeEnabled} from '../config';
 import {SOCKET_URL} from '../socket';
 import analytics from '../analytics';
 import {
@@ -33,9 +26,9 @@ import {
   hasValidStripeKey,
   isWindowHidden,
 } from '../utils';
-import {Account, User} from '../types';
 import {useAuth} from './auth/AuthProvider';
 import {SocketProvider, SocketContext} from './auth/SocketProvider';
+import SupportChat, {shouldDisplaySupportChat} from './SupportChat';
 import AccountSwitcher from './account/AccountSwitcher';
 import AccountOverview from './settings/AccountOverview';
 import TeamOverview from './settings/TeamOverview';
@@ -87,14 +80,7 @@ import ForwardingAddressSettings from './settings/ForwardingAddressSettings';
 import InboxesDashboard from './inboxes/InboxesDashboard';
 import InstanceAdminPage from './admin/InstanceAdminPage';
 
-const {REACT_APP_ADMIN_ACCOUNT_ID = 'eb504736-0f20-4978-98ff-1a82ae60b266'} =
-  env;
-
 const TITLE_FLASH_INTERVAL = 2000;
-
-const shouldDisplayChat = (pathname: string) => {
-  return isHostedProd && pathname !== '/settings/chat-widget';
-};
 
 const getSectionKey = (pathname: string) => {
   if (pathname.startsWith('/companies')) {
@@ -132,59 +118,6 @@ const useWindowVisibility = (d?: Document) => {
   }, [doc]);
 
   return isWindowVisible;
-};
-
-const ChatWithUs = ({
-  currentUser,
-  account,
-}: {
-  currentUser: User;
-  account?: Account | null;
-}) => {
-  if (isEuEdition) {
-    return (
-      <ChatWidget
-        token={REACT_APP_ADMIN_ACCOUNT_ID}
-        accountId={REACT_APP_ADMIN_ACCOUNT_ID}
-        title="Need help with anything?"
-        subtitle="Ask us in the chat window below 😊"
-        greeting="Hi there! Send us a message and we'll get back to you as soon as we can."
-        primaryColor="#1890ff"
-        hideToggleButton
-        baseUrl="https://app.papercups-eu.io"
-        customer={{
-          external_id: formatUserExternalId(currentUser),
-          email: currentUser.email,
-          metadata: {
-            company_name: account?.company_name,
-            subscription_plan: account?.subscription_plan,
-            edition: 'EU',
-          },
-        }}
-      />
-    );
-  }
-
-  return (
-    <ChatWidget
-      token={REACT_APP_ADMIN_ACCOUNT_ID}
-      accountId={REACT_APP_ADMIN_ACCOUNT_ID}
-      title="Need help with anything?"
-      subtitle="Ask us in the chat window below 😊"
-      greeting="Hi there! Send us a message and we'll get back to you as soon as we can."
-      primaryColor="#1890ff"
-      hideToggleButton
-      customer={{
-        external_id: formatUserExternalId(currentUser),
-        email: currentUser.email,
-        metadata: {
-          company_name: account?.company_name,
-          subscription_plan: account?.subscription_plan,
-          edition: 'US',
-        },
-      }}
-    />
-  );
 };
 
 // TODO: not sure if this is the best way to handle this, but the goal
@@ -267,11 +200,11 @@ const Dashboard = (props: RouteComponentProps) => {
       analytics.identify(id, email);
     }
 
-    if (isStorytimeEnabled && currentUser) {
+    if (isStorytimeEnabled && ADMIN_ACCOUNT_ID && currentUser) {
       const {email} = currentUser;
       // TODO: figure out a better way to initialize this?
       const storytime = Storytime.init({
-        accountId: REACT_APP_ADMIN_ACCOUNT_ID,
+        accountId: ADMIN_ACCOUNT_ID,
         baseUrl: BASE_URL,
         debug: isDev,
         customer: {
@@ -325,7 +258,7 @@ const Dashboard = (props: RouteComponentProps) => {
               theme="dark"
               selectable={false}
               items={buildSecondaryMenuItems({
-                showChat: shouldDisplayChat(pathname),
+                showChat: shouldDisplaySupportChat(pathname),
                 onChatClick: Papercups.toggle,
                 onLogout: logout,
               })}
@@ -488,8 +421,8 @@ const Dashboard = (props: RouteComponentProps) => {
         </Routes>
       </Layout>
 
-      {currentUser && shouldDisplayChat(pathname) && (
-        <ChatWithUs currentUser={currentUser} account={account} />
+      {currentUser && shouldDisplaySupportChat(pathname) && (
+        <SupportChat currentUser={currentUser} account={account} />
       )}
     </Layout>
   );

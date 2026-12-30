@@ -5,7 +5,7 @@ import qs from 'query-string';
 import SyntaxHighlighter from 'react-syntax-highlighter';
 import {atomOneLight} from 'react-syntax-highlighter/dist/cjs/styles/hljs';
 import {notification, Divider} from './components/common';
-import {env, isHostedProd} from './config';
+import {env} from './config';
 
 const noop = () => {};
 
@@ -161,8 +161,8 @@ const callback = (type: Level, ...args: any) => {
 };
 
 const logger = new Logger({
-  debugModeEnabled: !isHostedProd || forceDebugModeEnabled,
-  logUnhandledErrors: !isHostedProd || forceDebugModeEnabled,
+  debugModeEnabled: true,
+  logUnhandledErrors: true,
   callback: forceDebugModeEnabled ? callback : noop,
 });
 

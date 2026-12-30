@@ -33,6 +33,7 @@ import {
   getSlackRedirectUrl,
   parseSlackAuthState,
 } from './support';
+import AuthorizationLink from './AuthorizationLink';
 import logger from '../../logger';
 
 const IntegrationSettings = ({
@@ -475,9 +476,13 @@ class SlackSyncIntegrationDetails extends React.Component<Props, State> {
                         </Box>
                       </Flex>
                     ) : (
-                      <a href={authorizationUrl}>
-                        <Button type="primary">Connect</Button>
-                      </a>
+                      <AuthorizationLink
+                        url={authorizationUrl}
+                        setting="REACT_APP_SLACK_CLIENT_ID"
+                        type="primary"
+                      >
+                        Connect
+                      </AuthorizationLink>
                     )}
                   </Flex>
                 </Card>
@@ -493,20 +498,27 @@ class SlackSyncIntegrationDetails extends React.Component<Props, State> {
                   </Text>
                 </Flex>
 
-                <a href={authorizationUrl}>
-                  <Button type="primary">Connect</Button>
-                </a>
+                <AuthorizationLink
+                  url={authorizationUrl}
+                  setting="REACT_APP_SLACK_CLIENT_ID"
+                  type="primary"
+                >
+                  Connect
+                </AuthorizationLink>
               </Flex>
             </Card>
           )}
 
           {authorizations.length > 0 && (
             <Flex py={2} sx={{justifyContent: 'flex-end'}}>
-              <a href={authorizationUrl}>
-                <Button size="small" icon={<PlusOutlined />}>
-                  Add workspace
-                </Button>
-              </a>
+              <AuthorizationLink
+                url={authorizationUrl}
+                setting="REACT_APP_SLACK_CLIENT_ID"
+                size="small"
+                icon={<PlusOutlined />}
+              >
+                Add workspace
+              </AuthorizationLink>
             </Flex>
           )}
         </Box>

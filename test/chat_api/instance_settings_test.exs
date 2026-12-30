@@ -165,7 +165,7 @@ defmodule ChatApi.InstanceSettingsTest do
       settings = InstanceSettings.editable_settings()
       keys = Enum.map(settings, & &1.key)
 
-      assert length(settings) == 16
+      assert length(settings) == 18
       assert keys == InstanceSettings.editable_keys()
 
       for expected <- [
@@ -182,6 +182,8 @@ defmodule ChatApi.InstanceSettingsTest do
             "REACT_APP_POSTHOG_TOKEN",
             "REACT_APP_POSTHOG_API_HOST",
             "REACT_APP_SLACK_CLIENT_ID",
+            "REACT_APP_HUBSPOT_CLIENT_ID",
+            "REACT_APP_INTERCOM_CLIENT_ID",
             "REACT_APP_GITHUB_APP_NAME",
             "REACT_APP_ADMIN_ACCOUNT_ID",
             "REACT_APP_ADMIN_INBOX_ID"
@@ -225,7 +227,7 @@ defmodule ChatApi.InstanceSettingsTest do
 
       resolved = InstanceSettings.resolve_all()
 
-      assert map_size(resolved) == 16
+      assert map_size(resolved) == 18
       assert resolved["REACT_APP_LOGROCKET_ID"] == nil
       assert resolved["REACT_APP_SENTRY_DSN"] == "env-dsn"
       assert resolved["REACT_APP_EU_EDITION"] == "true"

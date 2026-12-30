@@ -2,6 +2,7 @@ import React from 'react';
 import {Box, Flex} from '../ui';
 import {Button, Popconfirm} from '../common';
 import {getIntercomAuthUrl} from './support';
+import AuthorizationLink from './AuthorizationLink';
 
 export const IntercomAuthorizationButton = ({
   isConnected,
@@ -19,9 +20,13 @@ export const IntercomAuthorizationButton = ({
       {authorizationId && isConnected ? (
         <Flex mx={-1}>
           <Box mx={1}>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              <Button>Reconnect</Button>
-            </a>
+            <AuthorizationLink
+              url={url}
+              setting="REACT_APP_INTERCOM_CLIENT_ID"
+              target="_blank"
+            >
+              Reconnect
+            </AuthorizationLink>
           </Box>
           <Box mx={1}>
             <Popconfirm
@@ -36,9 +41,13 @@ export const IntercomAuthorizationButton = ({
           </Box>
         </Flex>
       ) : (
-        <a href={url} target="_blank" rel="noopener noreferrer">
-          <Button>Connect</Button>
-        </a>
+        <AuthorizationLink
+          url={url}
+          setting="REACT_APP_INTERCOM_CLIENT_ID"
+          target="_blank"
+        >
+          Connect
+        </AuthorizationLink>
       )}
     </>
   );

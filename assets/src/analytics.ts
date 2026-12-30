@@ -6,8 +6,8 @@ import {isDev, env} from './config';
 const {
   REACT_APP_SENTRY_DSN,
   REACT_APP_LOGROCKET_ID,
-  REACT_APP_POSTHOG_TOKEN = 'cQo4wipp5ipWWXhTN8kTacBItgqo457yDRtzCMOr-Tw',
-  REACT_APP_POSTHOG_API_HOST = 'https://app.posthog.com',
+  REACT_APP_POSTHOG_TOKEN,
+  REACT_APP_POSTHOG_API_HOST,
 } = env;
 
 export const isSentryEnabled = REACT_APP_SENTRY_DSN && !isDev;
@@ -25,7 +25,7 @@ export const init = () => {
 
   if (isPostHogEnabled) {
     posthog.init(REACT_APP_POSTHOG_TOKEN, {
-      api_host: REACT_APP_POSTHOG_API_HOST,
+      api_host: REACT_APP_POSTHOG_API_HOST || 'https://app.posthog.com',
     });
   }
 };

@@ -3,8 +3,8 @@ defmodule ChatApi.InstanceSettings do
   DB-backed instance settings that superadmins manage at runtime from the UI.
 
   Every editable setting shadows the environment variable of the same name and
-  resolves as: **DB override -> env var -> nil** (callers layer their own
-  hardcoded defaults on top, exactly as they did with `System.get_env/2`).
+  resolves as: **DB override -> env var -> nil**. An unset value means the
+  feature is off; callers must not substitute third-party accounts or hosts.
   Values are always persisted as strings; clearing a setting (nil or `""`)
   deletes its row so the env fallback takes over again.
 
@@ -36,6 +36,8 @@ defmodule ChatApi.InstanceSettings do
     {"REACT_APP_POSTHOG_TOKEN", :string},
     {"REACT_APP_POSTHOG_API_HOST", :string},
     {"REACT_APP_SLACK_CLIENT_ID", :string},
+    {"REACT_APP_HUBSPOT_CLIENT_ID", :string},
+    {"REACT_APP_INTERCOM_CLIENT_ID", :string},
     {"REACT_APP_GITHUB_APP_NAME", :string},
     {"REACT_APP_ADMIN_ACCOUNT_ID", :string},
     {"REACT_APP_ADMIN_INBOX_ID", :string}

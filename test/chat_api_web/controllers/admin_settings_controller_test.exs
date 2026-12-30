@@ -48,7 +48,7 @@ defmodule ChatApiWeb.AdminSettingsControllerTest do
       editable = json["data"]["editable"]
       env_only = json["data"]["env_only"]
 
-      assert length(editable) == 16
+      assert length(editable) == 18
       assert length(env_only) == 10
 
       by_key = editable_by_key(json)

@@ -16,16 +16,14 @@ import {
   Tooltip,
 } from '../common';
 import {DeleteOutlined, RightCircleOutlined} from '../icons';
-import {BASE_URL, env} from '../../config';
+import {ADMIN_ACCOUNT_ID, BASE_URL} from '../../config';
 import * as API from '../../api';
 import logger from '../../logger';
 import {getBotDemoFaqs, setBotDemoFaqs} from '../../storage';
 // Import widget from separate package
 import ChatWidget from '@papercups-io/chat-widget';
 import {formatUserExternalId} from '../../utils';
-
-const {REACT_APP_ADMIN_ACCOUNT_ID = 'eb504736-0f20-4978-98ff-1a82ae60b266'} =
-  env;
+import DemoUnavailable from './DemoUnavailable';
 
 type FAQ = {
   q: string;
@@ -283,24 +281,28 @@ class Demo extends React.Component<Props, State> {
           </Link>
         </Flex>
 
-        <ChatWidget
-          token={REACT_APP_ADMIN_ACCOUNT_ID}
-          accountId={REACT_APP_ADMIN_ACCOUNT_ID}
-          title="Welcome to Papercups!"
-          subtitle="Test out our bot in the chat window below 💭"
-          primaryColor={colors.primary}
-          greeting="Hey there! Try asking a question similar to the FAQs to your left :)"
-          customer={customer}
-          baseUrl={BASE_URL}
-          defaultIsOpen
-          onChatLoaded={() => logger.debug('Chat loaded!')}
-          onChatClosed={() => logger.debug('Chat closed!')}
-          onChatOpened={() => logger.debug('Chat opened!')}
-          onMessageReceived={(message: any) =>
-            logger.debug('Message received!', message)
-          }
-          onMessageSent={this.handleNlpDemo}
-        />
+        {ADMIN_ACCOUNT_ID ? (
+          <ChatWidget
+            token={ADMIN_ACCOUNT_ID}
+            accountId={ADMIN_ACCOUNT_ID}
+            title="Welcome to Papercups!"
+            subtitle="Test out our bot in the chat window below 💭"
+            primaryColor={colors.primary}
+            greeting="Hey there! Try asking a question similar to the FAQs to your left :)"
+            customer={customer}
+            baseUrl={BASE_URL}
+            defaultIsOpen
+            onChatLoaded={() => logger.debug('Chat loaded!')}
+            onChatClosed={() => logger.debug('Chat closed!')}
+            onChatOpened={() => logger.debug('Chat opened!')}
+            onMessageReceived={(message: any) =>
+              logger.debug('Message received!', message)
+            }
+            onMessageSent={this.handleNlpDemo}
+          />
+        ) : (
+          <DemoUnavailable />
+        )}
       </Box>
     );
   }

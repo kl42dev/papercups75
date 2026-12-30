@@ -3,6 +3,7 @@ import {
   SLACK_CLIENT_ID,
   HUBSPOT_CLIENT_ID,
   INTERCOM_CLIENT_ID,
+  GITHUB_APP_NAME,
   isDev,
 } from '../../config';
 import {GoogleIntegrationParams} from '../../types';
@@ -42,10 +43,16 @@ export const getSlackRedirectUrl = () => {
   return `${origin}/integrations/slack`;
 };
 
+// The `get*AuthUrl` helpers for Slack, HubSpot, Intercom and GitHub return null
+// when this instance has no app of its own configured for the provider.
 export const getSlackAuthUrl = (
   type: 'reply' | 'support',
   inboxId?: string
-) => {
+): string | null => {
+  if (!SLACK_CLIENT_ID) {
+    return null;
+  }
+
   const scopes = [
     'incoming-webhook',
     'chat:write',
@@ -111,12 +118,28 @@ export const getHubspotRedirectUrl = () => {
   return `${origin}/integrations/hubspot`;
 };
 
-export const getHubspotAuthUrl = () => {
+export const getHubspotAuthUrl = (): string | null => {
+  if (!HUBSPOT_CLIENT_ID) {
+    return null;
+  }
+
   const redirect = getHubspotRedirectUrl();
 
   return `https://app.hubspot.com/oauth/authorize?client_id=${HUBSPOT_CLIENT_ID}&redirect_uri=${redirect}&scope=contacts%20content`;
 };
 
-export const getIntercomAuthUrl = () => {
+export const getIntercomAuthUrl = (): string | null => {
+  if (!INTERCOM_CLIENT_ID) {
+    return null;
+  }
+
   return `https://app.intercom.com/oauth?client_id=${INTERCOM_CLIENT_ID}`;
+};
+
+export const getGithubAuthUrl = (): string | null => {
+  if (!GITHUB_APP_NAME) {
+    return null;
+  }
+
+  return `https://github.com/apps/${GITHUB_APP_NAME}/installations/new`;
 };
