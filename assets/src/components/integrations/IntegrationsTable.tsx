@@ -5,6 +5,7 @@ import {Box, Flex} from '../ui';
 import {colors, Button, Table, Tag, Text} from '../common';
 import {PlusOutlined, SettingOutlined} from '../icons';
 import {IntegrationType} from './support';
+import {isSupportChatEnabled} from '../../config';
 import {Papercups} from '@papercups-io/chat-widget';
 
 const IntegrationsTable = ({
@@ -14,9 +15,6 @@ const IntegrationsTable = ({
   loading?: boolean;
   integrations: Array<IntegrationType>;
 }) => {
-  const isChatAvailable = !!document.querySelector(
-    '.Papercups-chatWindowContainer'
-  );
   const columns = [
     {
       title: 'Name',
@@ -125,7 +123,7 @@ const IntegrationsTable = ({
             );
 
           default:
-            return isChatAvailable ? (
+            return isSupportChatEnabled ? (
               <Button onClick={Papercups.toggle}>Chat with us!</Button>
             ) : (
               <Button disabled>Coming soon!</Button>

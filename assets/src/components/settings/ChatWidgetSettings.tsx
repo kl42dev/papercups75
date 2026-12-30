@@ -411,16 +411,7 @@ class ChatWidgetSettings extends React.Component<Props, State> {
               <Popover
                 content={
                   <Box sx={{maxWidth: 200}}>
-                    This will only show up for anonymous users. To see an
-                    example of what this looks like, visit{' '}
-                    <a
-                      href="https://papercups.io"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      https://papercups.io
-                    </a>{' '}
-                    and open the chat.
+                    This will only show up for anonymous users.
                   </Box>
                 }
                 title={null}

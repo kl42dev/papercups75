@@ -49,7 +49,7 @@ class InstallingStorytime extends React.Component<Props, State> {
       //  external_id: "123",
       // },
 
-      // Optionally specify the base URL
+      // The URL of your Papercups server (required when self-hosting)
       baseUrl: "${BASE_URL}"
     },
   };
@@ -90,7 +90,7 @@ const st = Storytime.init({
   //  external_id: '123',
   // },
 
-  // Optionally specify the base URL
+  // The URL of your Papercups server (required when self-hosting)
   baseUrl: '${BASE_URL}',
 });
 

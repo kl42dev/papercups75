@@ -1,7 +1,8 @@
 import React from 'react';
 import {Box, Flex} from '../ui';
 import {Button, Popconfirm} from '../common';
-import {GITHUB_APP_NAME} from '../../config';
+import {getGithubAuthUrl} from './support';
+import AuthorizationLink from './AuthorizationLink';
 
 export const GithubAuthorizationButton = ({
   isConnected,
@@ -12,18 +13,20 @@ export const GithubAuthorizationButton = ({
   authorizationId?: string | null;
   onDisconnect: (id: string) => void;
 }) => {
+  const url = getGithubAuthUrl();
+
   return (
     <>
       {authorizationId && isConnected ? (
         <Flex mx={-1}>
           <Box mx={1}>
-            <a
-              href={`https://github.com/apps/${GITHUB_APP_NAME}/installations/new`}
+            <AuthorizationLink
+              url={url}
+              setting="REACT_APP_GITHUB_APP_NAME"
               target="_blank"
-              rel="noopener noreferrer"
             >
-              <Button>Reconnect</Button>
-            </a>
+              Reconnect
+            </AuthorizationLink>
           </Box>
           <Box mx={1}>
             <Popconfirm
@@ -38,13 +41,13 @@ export const GithubAuthorizationButton = ({
           </Box>
         </Flex>
       ) : (
-        <a
-          href={`https://github.com/apps/${GITHUB_APP_NAME}/installations/new`}
+        <AuthorizationLink
+          url={url}
+          setting="REACT_APP_GITHUB_APP_NAME"
           target="_blank"
-          rel="noopener noreferrer"
         >
-          <Button>Connect</Button>
-        </a>
+          Connect
+        </AuthorizationLink>
       )}
     </>
   );

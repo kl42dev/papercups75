@@ -5,6 +5,7 @@ import {Papercups} from '@papercups-io/chat-widget';
 import * as API from '../../api';
 import {formatServerError, sleep} from '../../utils';
 import {Button, Result, Text} from '../common';
+import {isSupportChatEnabled} from '../../config';
 import logger from '../../logger';
 
 const LambdasOnboarding = () => {
@@ -43,9 +44,11 @@ const LambdasOnboarding = () => {
           title="Unable to request access"
           subTitle={<Text>{error}</Text>}
           extra={
-            <Button type="primary" onClick={Papercups.toggle}>
-              Contact us for help
-            </Button>
+            isSupportChatEnabled && (
+              <Button type="primary" onClick={Papercups.toggle}>
+                Contact us for help
+              </Button>
+            )
           }
         />
       </Flex>

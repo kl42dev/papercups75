@@ -26,8 +26,8 @@ services:
       MIX_ENV: "prod"
       REQUIRE_DB_SSL: "false"
       REACT_APP_FILE_UPLOADS_ENABLED: 1
-      # Replace with your domain name
-      REACT_APP_URL: "app.papercups.io"
+      # Your domain name, served over https. Unset = the address open in the browser.
+      # REACT_APP_URL: "support.example.com"
   db:
     image: postgres:alpine
     restart: always

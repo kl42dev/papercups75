@@ -5,6 +5,7 @@ import {Channel, Socket, Presence} from 'phoenix';
 import {Papercups} from '@papercups-io/chat-widget';
 import {Alert, Button, Container, Paragraph, Text, Title} from '../common';
 import * as API from '../../api';
+import {isSupportChatEnabled} from '../../config';
 import {SOCKET_URL} from '../../socket';
 import {BrowserSession} from '../../types';
 import SessionsTable from './SessionsTable';
@@ -163,13 +164,17 @@ class SessionsOverview extends React.Component<Props, State> {
                 message={
                   <Text>
                     This page is still a work in progress &mdash;{' '}
-                    <Button
-                      style={{padding: 0, height: 16}}
-                      type="link"
-                      onClick={Papercups.toggle}
-                    >
-                      let us know
-                    </Button>{' '}
+                    {isSupportChatEnabled ? (
+                      <Button
+                        style={{padding: 0, height: 16}}
+                        type="link"
+                        onClick={Papercups.toggle}
+                      >
+                        let us know
+                      </Button>
+                    ) : (
+                      <Link to="/sessions/setup">see the setup guide</Link>
+                    )}{' '}
                     if you need any help getting started!
                   </Text>
                 }

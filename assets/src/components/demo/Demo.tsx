@@ -14,7 +14,13 @@ import {
   Title,
 } from '../common';
 import {RightCircleOutlined} from '../icons';
-import {BASE_URL, env, isDev, isStorytimeEnabled} from '../../config';
+import {
+  ADMIN_ACCOUNT_ID,
+  ADMIN_INBOX_ID,
+  BASE_URL,
+  isDev,
+  isStorytimeEnabled,
+} from '../../config';
 import * as API from '../../api';
 import logger from '../../logger';
 // Testing widget in separate package
@@ -22,19 +28,13 @@ import logger from '../../logger';
 import {Storytime} from '@papercups-io/storytime';
 import ChatWidget from '@papercups-io/chat-widget';
 import {formatUserExternalId} from '../../utils';
-
-const {
-  REACT_APP_ADMIN_ACCOUNT_ID = 'eb504736-0f20-4978-98ff-1a82ae60b266',
-  REACT_APP_ADMIN_INBOX_ID = '1c792b5e-4be9-4e51-98a9-5648311eb398',
-} = env;
+import DemoUnavailable from './DemoUnavailable';
 
 type Props = RouteComponentProps & {};
 type State = {
   color: string;
   title: string;
   subtitle: string;
-  accountId: string;
-  inboxId: string;
   currentUser?: any;
 };
 
@@ -53,8 +53,6 @@ class Demo extends React.Component<Props, State> {
       color: defaultColor || colors.primary,
       title: defaultTitle || 'Welcome to Papercups!',
       subtitle: defaultSubtitle || 'Ask us anything using the chat window 💭',
-      accountId: REACT_APP_ADMIN_ACCOUNT_ID,
-      inboxId: REACT_APP_ADMIN_INBOX_ID,
       currentUser: null,
     };
   }
@@ -66,9 +64,9 @@ class Demo extends React.Component<Props, State> {
         // Not logged in, no big deal
       })
       .then(() => {
-        if (isStorytimeEnabled) {
+        if (isStorytimeEnabled && ADMIN_ACCOUNT_ID) {
           this.storytime = Storytime.init({
-            accountId: this.state.accountId,
+            accountId: ADMIN_ACCOUNT_ID,
             baseUrl: BASE_URL,
             customer: this.getCustomerMetadata(),
             debug: isDev,
@@ -117,7 +115,7 @@ class Demo extends React.Component<Props, State> {
   };
 
   render() {
-    const {color, title, subtitle, accountId, inboxId} = this.state;
+    const {color, title, subtitle} = this.state;
     const customer = this.getCustomerMetadata();
     const defaultColors = [
       colors.primary,
@@ -190,29 +188,33 @@ class Demo extends React.Component<Props, State> {
           </Link>
         </Flex>
 
-        <ChatWidget
-          token={accountId}
-          accountId={accountId}
-          inbox={inboxId}
-          title={title || 'Welcome!'}
-          subtitle={subtitle}
-          primaryColor={color}
-          greeting="Hi try chatting here and changing the colors on the chat widget!"
-          customer={customer}
-          baseUrl={BASE_URL}
-          iconVariant="filled"
-          defaultIsOpen
-          showAgentAvailability
-          onChatLoaded={() => logger.debug('Chat loaded!')}
-          onChatClosed={() => logger.debug('Chat closed!')}
-          onChatOpened={() => logger.debug('Chat opened!')}
-          onMessageReceived={(message: any) =>
-            logger.debug('Message received!', message)
-          }
-          onMessageSent={(message: any) =>
-            logger.debug('Message sent!', message)
-          }
-        />
+        {ADMIN_ACCOUNT_ID ? (
+          <ChatWidget
+            token={ADMIN_ACCOUNT_ID}
+            accountId={ADMIN_ACCOUNT_ID}
+            inbox={ADMIN_INBOX_ID || undefined}
+            title={title || 'Welcome!'}
+            subtitle={subtitle}
+            primaryColor={color}
+            greeting="Hi try chatting here and changing the colors on the chat widget!"
+            customer={customer}
+            baseUrl={BASE_URL}
+            iconVariant="filled"
+            defaultIsOpen
+            showAgentAvailability
+            onChatLoaded={() => logger.debug('Chat loaded!')}
+            onChatClosed={() => logger.debug('Chat closed!')}
+            onChatOpened={() => logger.debug('Chat opened!')}
+            onMessageReceived={(message: any) =>
+              logger.debug('Message received!', message)
+            }
+            onMessageSent={(message: any) =>
+              logger.debug('Message sent!', message)
+            }
+          />
+        ) : (
+          <DemoUnavailable />
+        )}
       </Box>
     );
   }

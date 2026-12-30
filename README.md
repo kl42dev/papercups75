@@ -77,6 +77,24 @@ credentials), file uploads to S3 (`AWS_*`, `BUCKET_NAME`), billing
 (`REDIS_URL`), and the Slack/Google/Twilio/etc. integrations. See
 [`.env.example`](./.env.example) for the full list.
 
+### Optional frontend settings
+
+Superadmins can also change these at runtime under **Instance admin → Settings**.
+None of them has a built-in account, app or host: unset means the feature is off.
+
+| Variable | When unset |
+|---|---|
+| `REACT_APP_URL` | links, embed snippets and API calls use the address open in the browser; when set, give the host only, `https://` is assumed. On `localhost` the setting is ignored: API links use port 4000 and app links port 3000 |
+| `REACT_APP_POSTHOG_TOKEN` | no PostHog analytics |
+| `REACT_APP_ADMIN_ACCOUNT_ID` | no support chat in the dashboard, no chat on the demo pages, no Storytime |
+| `REACT_APP_ADMIN_INBOX_ID` | the `/demo` chat uses the admin account's default inbox |
+| `REACT_APP_SLACK_CLIENT_ID`, `REACT_APP_HUBSPOT_CLIENT_ID`, `REACT_APP_INTERCOM_CLIENT_ID`, `REACT_APP_GITHUB_APP_NAME` | that integration cannot be connected; existing connections keep working and can be disconnected |
+
+Known issue: the chat widget loads its chat window from `chat-widget.papercups.io`,
+which is hardcoded in the upstream npm package and in `widget.js`. That host is
+no longer online, and the widget puts the account ID and customer details in the
+address it requests. Keep `REACT_APP_ADMIN_ACCOUNT_ID` unset until this is fixed.
+
 ## Philosophy
 
 We wanted to make a self-hosted customer support tool like Zendesk and Intercom for companies that have privacy and security concerns about having customer data going to third party services.

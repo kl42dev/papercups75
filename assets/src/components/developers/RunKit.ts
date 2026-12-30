@@ -102,7 +102,7 @@ function getResponseMessage(text) {
   if (formatted.includes('test')) {
     return 'Test successful!';
   } else if (formatted.includes('pricing')) {
-    return 'Check out our pricing at [papercups.io/pricing](https://papercups.io/pricing)';
+    return 'Check out our pricing at [example.com/pricing](https://example.com/pricing)';
   } else {
     return \`This is the default message. Received: "\${text}"\`;
   }

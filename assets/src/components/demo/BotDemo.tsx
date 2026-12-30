@@ -2,7 +2,6 @@ import React from 'react';
 import {Link} from 'react-router-dom';
 import {RouteComponentProps, withRouter} from '../../router-compat';
 import {Box, Flex} from '../ui';
-import request from 'superagent';
 import {
   colors,
   notification,
@@ -16,16 +15,14 @@ import {
   Tooltip,
 } from '../common';
 import {DeleteOutlined, RightCircleOutlined} from '../icons';
-import {BASE_URL, env} from '../../config';
+import {ADMIN_ACCOUNT_ID, BASE_URL} from '../../config';
 import * as API from '../../api';
 import logger from '../../logger';
 import {getBotDemoFaqs, setBotDemoFaqs} from '../../storage';
 // Import widget from separate package
 import ChatWidget from '@papercups-io/chat-widget';
 import {formatUserExternalId} from '../../utils';
-
-const {REACT_APP_ADMIN_ACCOUNT_ID = 'eb504736-0f20-4978-98ff-1a82ae60b266'} =
-  env;
+import DemoUnavailable from './DemoUnavailable';
 
 type FAQ = {
   q: string;
@@ -43,7 +40,7 @@ const DEFAULT_FAQS: Array<FAQ> = [
   },
   {
     q: 'Do you support live chat?',
-    a: 'Yes! Try chatting with us at http://papercups.io :)',
+    a: 'Yes! Try the chat window on this page :)',
   },
   {
     q: 'What is the pricing?',
@@ -158,19 +155,6 @@ class Demo extends React.Component<Props, State> {
     );
   };
 
-  handleNlpDemo = (message: any) => {
-    logger.debug('Message sent!', message);
-
-    const {faqs = []} = this.state;
-
-    return request
-      .post(`https://papercups-plugin-demo.herokuapp.com/api/demo/nlp`)
-      .send({message, faqs})
-      .then((res) => res.body.data)
-      .then(console.log)
-      .catch(console.log);
-  };
-
   render() {
     const {newQuestion, newAnswer, hovered, faqs = []} = this.state;
     const customer = this.getCustomerMetadata();
@@ -271,10 +255,7 @@ class Demo extends React.Component<Props, State> {
 
         <Flex mb={4} sx={{alignItems: 'center'}}>
           <Box mr={3}>
-            <Text strong>
-              Our chatbot is still in beta at the moment. Sign up at
-              papercups.io to be notified of its release
-            </Text>
+            <Text strong>Our chatbot is still in beta at the moment.</Text>
           </Box>
           <Link to="/register">
             <Button type="primary" icon={<RightCircleOutlined />}>
@@ -283,24 +264,30 @@ class Demo extends React.Component<Props, State> {
           </Link>
         </Flex>
 
-        <ChatWidget
-          token={REACT_APP_ADMIN_ACCOUNT_ID}
-          accountId={REACT_APP_ADMIN_ACCOUNT_ID}
-          title="Welcome to Papercups!"
-          subtitle="Test out our bot in the chat window below 💭"
-          primaryColor={colors.primary}
-          greeting="Hey there! Try asking a question similar to the FAQs to your left :)"
-          customer={customer}
-          baseUrl={BASE_URL}
-          defaultIsOpen
-          onChatLoaded={() => logger.debug('Chat loaded!')}
-          onChatClosed={() => logger.debug('Chat closed!')}
-          onChatOpened={() => logger.debug('Chat opened!')}
-          onMessageReceived={(message: any) =>
-            logger.debug('Message received!', message)
-          }
-          onMessageSent={this.handleNlpDemo}
-        />
+        {ADMIN_ACCOUNT_ID ? (
+          <ChatWidget
+            token={ADMIN_ACCOUNT_ID}
+            accountId={ADMIN_ACCOUNT_ID}
+            title="Welcome to Papercups!"
+            subtitle="Test out our bot in the chat window below 💭"
+            primaryColor={colors.primary}
+            greeting="Hey there! Try asking a question similar to the FAQs to your left :)"
+            customer={customer}
+            baseUrl={BASE_URL}
+            defaultIsOpen
+            onChatLoaded={() => logger.debug('Chat loaded!')}
+            onChatClosed={() => logger.debug('Chat closed!')}
+            onChatOpened={() => logger.debug('Chat opened!')}
+            onMessageReceived={(message: any) =>
+              logger.debug('Message received!', message)
+            }
+            onMessageSent={(message: any) =>
+              logger.debug('Message sent!', message)
+            }
+          />
+        ) : (
+          <DemoUnavailable />
+        )}
       </Box>
     );
   }

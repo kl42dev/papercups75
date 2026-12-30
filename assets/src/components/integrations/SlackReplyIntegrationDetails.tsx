@@ -24,6 +24,7 @@ import {
   getSlackRedirectUrl,
   parseSlackAuthState,
 } from './support';
+import AuthorizationLink from './AuthorizationLink';
 import logger from '../../logger';
 
 type Props = RouteComponentProps<{inbox_id?: string}>;
@@ -239,9 +240,12 @@ class SlackReplyIntegrationDetails extends React.Component<Props, State> {
               {hasAuthorization ? (
                 <Flex mx={-1}>
                   <Box mx={1}>
-                    <a href={authorizationUrl}>
-                      <Button>Reconnect</Button>
-                    </a>
+                    <AuthorizationLink
+                      url={authorizationUrl}
+                      setting="REACT_APP_SLACK_CLIENT_ID"
+                    >
+                      Reconnect
+                    </AuthorizationLink>
                   </Box>
                   <Box mx={1}>
                     <Popconfirm
@@ -258,9 +262,13 @@ class SlackReplyIntegrationDetails extends React.Component<Props, State> {
                   </Box>
                 </Flex>
               ) : (
-                <a href={authorizationUrl}>
-                  <Button type="primary">Connect</Button>
-                </a>
+                <AuthorizationLink
+                  url={authorizationUrl}
+                  setting="REACT_APP_SLACK_CLIENT_ID"
+                  type="primary"
+                >
+                  Connect
+                </AuthorizationLink>
               )}
             </Flex>
           </Card>
